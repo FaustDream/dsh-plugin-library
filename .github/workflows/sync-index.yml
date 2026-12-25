@@ -1,0 +1,43 @@
+name: Sync FaustDream Plugin Library index
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/20 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'index-sources.json'
+      - 'scripts/sync-index.mjs'
+      - '.github/workflows/sync-index.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-plugin-library
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Merge plugin entries into index.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-index.mjs
+
+      - name: Commit updated index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync FaustDream 插件库 index [skip ci]"
+            git push
+          fi

@@ -1,0 +1,12 @@
+[
+  {
+    "repo": "FaustDream/dsh-local-plugins",
+    "branch": "main",
+    "directory": "packages/dsh-local-suite"
+  },
+  {
+    "repo": "FaustDream/dsh-smart-model-router",
+    "branch": "main",
+    "directory": "smart-model-router"
+  }
+]
